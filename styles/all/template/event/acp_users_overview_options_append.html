@@ -1,0 +1,100 @@
+<!-- IF not S_USER_FOUNDER or S_FOUNDER -->
+<script type="text/javascript">
+(function () {
+    function ready() {
+        var quick = document.getElementById('user_quick_tools');
+        if (!quick || !quick.parentNode || document.getElementById('mdus_form')) { return; }
+        // Reuse the existing ACP form token, but never move the original.
+        var form = document.createElement('form');
+        form.id = 'mdus_form';
+        form.method = 'post';
+        form.action = quick.getAttribute('action');
+        var fieldset = document.createElement('fieldset');
+        var legend = document.createElement('legend');
+        legend.appendChild(document.createTextNode('{LA_MDUS_TITLE}'));
+        fieldset.appendChild(legend);
+        var dl = document.createElement('dl');
+        var dt = document.createElement('dt');
+        var label = document.createElement('label');
+        label.htmlFor = 'mdus_action';
+        label.appendChild(document.createTextNode('{LA_MDUS_TITLE}:'));
+        dt.appendChild(label);
+        var dd = document.createElement('dd');
+        // Display the selected user's current subscription counts.
+        var counts = document.createElement('div');
+        counts.style.marginBottom = '12px';
+        counts.style.fontFamily = 'inherit';
+        counts.style.fontSize = 'inherit';
+        counts.style.color = '';
+        counts.style.fontWeight = 'bold';
+
+        var topics = document.createElement('span');
+        topics.appendChild(document.createTextNode('{LA_MDUS_TOPIC_LABEL} {MDUS_TOPIC_COUNT}'));
+        topics.style.marginRight = '35px';
+
+        var forums = document.createElement('span');
+        forums.appendChild(document.createTextNode('{LA_MDUS_FORUM_LABEL} {MDUS_FORUM_COUNT}'));
+
+        counts.appendChild(topics);
+        counts.appendChild(forums);
+        dd.appendChild(counts);
+
+        var hasTopics = Number('{MDUS_TOPIC_COUNT}') > 0;
+        var hasForums = Number('{MDUS_FORUM_COUNT}') > 0;
+        var hasSubscriptions = hasTopics || hasForums;
+        var select = document.createElement('select');
+        select.name = 'action';
+        select.id = 'mdus_action';
+        var entries = [
+            ['', '{LA_SELECT_OPTION}'],
+            ['mdus_topics', '{LA_MDUS_TOPICS}'],
+            ['mdus_forums', '{LA_MDUS_FORUMS}'],
+            ['mdus_both', '{LA_MDUS_BOTH}']
+        ];
+        for (var i = 0; i < entries.length; i++) {
+            var option = document.createElement('option');
+            option.value = entries[i][0];
+            option.appendChild(document.createTextNode(entries[i][1]));
+            option.disabled = (option.value === 'mdus_topics' && !hasTopics) ||
+                (option.value === 'mdus_forums' && !hasForums) ||
+                (option.value === 'mdus_both' && !hasSubscriptions);
+            select.appendChild(option);
+        }
+        select.disabled = !hasSubscriptions;
+        dd.appendChild(select);
+        if (!hasSubscriptions) {
+            var message = document.createElement('p');
+            message.appendChild(document.createTextNode('{LA_MDUS_NO_SUBSCRIPTIONS}'));
+            dd.appendChild(message);
+        }
+        dl.appendChild(dt);
+        dl.appendChild(dd);
+        fieldset.appendChild(dl);
+        var tokens = quick.querySelectorAll('input[type="hidden"]');
+        for (var j = 0; j < tokens.length; j++) {
+            if (tokens[j].name !== 'action' && tokens[j].name !== 'update') {
+                form.appendChild(tokens[j].cloneNode(true));
+            }
+        }
+        // Fail closed if phpBB's CSRF token is unavailable.
+        if (!form.querySelector('input[name="form_token"]')) { return; }
+        var controls = document.createElement('p');
+        controls.className = 'quick';
+        var submit = document.createElement('input');
+        submit.type = 'submit';
+        submit.name = 'update';
+        submit.value = '{LA_SUBMIT}';
+        submit.className = 'button1';
+        submit.disabled = true;
+        select.onchange = function () { submit.disabled = !hasSubscriptions || !select.value || select.options[select.selectedIndex].disabled; };
+        controls.appendChild(submit);
+        fieldset.appendChild(controls);
+        form.appendChild(fieldset);
+        quick.parentNode.insertBefore(form, quick.nextSibling);
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', ready);
+    } else { ready(); }
+})();
+</script>
+<!-- ENDIF -->

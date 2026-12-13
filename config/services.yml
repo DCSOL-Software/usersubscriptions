@@ -1,0 +1,12 @@
+services:
+    dcsol.usersubscriptions.listener:
+        class: dcsol\usersubscriptions\event\listener
+        arguments:
+            - '@dbal.conn'
+            - '@auth'
+            - '@user'
+            - '@log'
+            - '@request'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }

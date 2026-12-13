@@ -1,0 +1,24 @@
+{
+    "name": "dcsol/usersubscriptions",
+    "type": "phpbb-extension",
+    "description": "Administrative removal of user topic and forum subscriptions",
+    "homepage": "https://www.dcsol.com/software/phpbb/usersubscriptions/",
+    "version": "1.0.0",
+    "license": "GPL-2.0-only",
+    "authors": [
+        {
+            "name": "MikeFairbanks",
+            "homepage": "https://www.dcsol.com/software/phpbb/"
+        }
+    ],
+    "require": {
+        "php": ">=8.1.0"
+    },
+    "extra": {
+        "display-name": "User Subscription Manager",
+        "soft-require": {
+            "phpbb/phpbb": ">=3.3.19,<3.4.0"
+        }
+    },
+    "time": "2026-12-02"
+}
